@@ -2,6 +2,7 @@
  * Greenfield scaffold + bootstrap gate (P0-1 / P0-4).
  */
 import { spawn } from "node:child_process";
+import { runLoggedCommand } from "./execution-economy.js";
 import { access, cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -32,26 +33,7 @@ function runCmd(
   args: string[],
   cwd: string
 ): Promise<{ ok: boolean; log: string }> {
-  return new Promise((resolvePromise) => {
-    const child = spawn(command, args, {
-      cwd,
-      shell: true,
-      env: process.env,
-    });
-    let log = "";
-    child.stdout?.on("data", (chunk: Buffer) => {
-      log += chunk.toString();
-    });
-    child.stderr?.on("data", (chunk: Buffer) => {
-      log += chunk.toString();
-    });
-    child.on("error", (err) => {
-      resolvePromise({ ok: false, log: log + String(err.message ?? err) });
-    });
-    child.on("close", (code) => {
-      resolvePromise({ ok: code === 0, log: log.trim() || `(exit ${code})` });
-    });
-  });
+  return runLoggedCommand(command, args, cwd, true);
 }
 
 /** Copy static Vite+Vitest+React template into appRoot when package.json is missing.
@@ -292,11 +274,11 @@ export async function runCanonicalTests(
     const testScript = pkg.scripts?.test ?? "";
     if (/vitest/i.test(testScript) || !testScript.trim()) {
       command = "npx";
-      args = ["vitest", "run"];
+      args = ["vitest", "run", "--reporter=dot"];
     }
   } catch {
     command = "npx";
-    args = ["vitest", "run"];
+    args = ["vitest", "run", "--reporter=dot"];
   }
   const result = await runCmd(command, args, appRoot);
   return {
@@ -313,7 +295,7 @@ export async function runQaSmokeTests(
   if (!(await pathExists(smokeDir))) {
     return { ok: true, log: "no tests/smoke; skipped", skipped: true };
   }
-  const result = await runCmd("npx", ["vitest", "run", "tests/smoke"], appRoot);
+  const result = await runCmd("npx", ["vitest", "run", "tests/smoke", "--reporter=dot"], appRoot);
   return { ...result, skipped: false };
 }
 

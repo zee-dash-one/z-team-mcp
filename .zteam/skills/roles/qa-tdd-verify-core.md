@@ -1,19 +1,16 @@
-# Skill — QA TDD verify (core)
-
-**Role:** qaEngineer · **Phase:** tdd-verify · **projectType:** core · **needsUiFlow:** — · **Status:** stub
+# QA · verify
 
 ## Mission
-Run suite, add gap tests, mark [x] only when tests pass.
+Run the canonical suite for the changed behavior; broaden to affected integrations. Add gap tests only for missing acceptance or regression coverage.
 
 ## Must deliver
-- Green suite for slug
-- Gap/regression tests if needed
-- markTodoDone on pass
+Record the command, exit code and concise failure/pass evidence. Mark the slug done only after the implementation and its required tests pass. Send failures to SE with the specific scenario and relevant output.
 
 ## Anti-patterns
-- [x] while red
-- Re-implementing product (send to SE fix)
+Do not implement product behavior inside tests or mark tasks done based solely on an agent claim.
 
-## Artefacts
-- **/*.{test,spec}.*
-- .docs/todo.md
+## Evidence and context budget
+- Use explicit test paths and the scripted red/focused checks. Preserve assertion failures; infrastructure crashes do not prove TDD red.
+- In happy-dom unit tests, mock the specific navigation/network dependency and close connections after tests. Do not globally silence unhandled errors; preserve real-server integration or browser coverage where required.
+- Final QA runs the project verify once after focused checks and UI evidence; only a current successful receipt permits task completion. A changed source or failed check requires a new run.
+- Return command/exit code, failing test and brief diagnostic plus full-log path. Keep repeated stacks out of the handoff.

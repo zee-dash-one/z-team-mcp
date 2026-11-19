@@ -355,6 +355,7 @@ export type DelegationStage = {
   /** Fallback model for Cursor Task (always `"inherit"`, never `"auto"`). */
   fallbackModel?: string;
   title: string;
+  readOnly?: boolean;
   instructions: string;
   expectedOutputs: string[];
   /** Optional slug when stage is scoped to a single todo item. */
@@ -560,7 +561,8 @@ export function buildCursorDelegationPlaybook(opts: {
       requestedModel: resolvedModel.requestedModel,
       fallbackModel: resolvedModel.fallbackModel,
       title,
-      instructions: instr,
+      readOnly: /critic/.test(id),
+      instructions: instr + "\nExecution discipline: read only this stage inputs and relevant files; reuse approved decisions. Return changed paths, verification evidence, unresolved blockers and next action. Avoid repeating unchanged documents or the full conversation. Choose implementation details autonomously within requirements; preserve dependencies and gates. Ask another role only for a concrete unresolved decision.",
       expectedOutputs,
       ...(slug ? { slug } : {}),
       skillKey,
@@ -753,7 +755,7 @@ export function buildCursorDelegationPlaybook(opts: {
             `se-implement:${s}`,
             "softwareEngineer",
             `SE Implement (TDD Green) — ${s}`,
-            `Read ${specRel} and make the red tests for slug '${s}' pass. Touch only files scoped for '${s}'. Do not weaken tests or mark [x].`,
+            `Read ${specRel} and the exact red test paths. You are the sole writer for '${s}': keep the returned writerToken until completion/error. Run focused checks until green; report <=8 lines with paths, command/result and remaining failure. Do not rerun full verify here, weaken tests or mark [x].`,
             ["src/**"],
             s
           )
@@ -763,7 +765,7 @@ export function buildCursorDelegationPlaybook(opts: {
             `delivery-critic:${s}`,
             "softwareEngineer",
             `Delivery Critic — ${s}`,
-            `Verify all ## Files to touch in ${specRel} exist on disk and tests for '${s}' pass.`,
+            `Read-only: check ## Files to touch in ${specRel} and reuse focused-check evidence for '${s}'. Do not edit source or rerun tests unless the evidence is stale.`,
             [".docs/todo.md", "src/**"],
             s
           )
@@ -821,7 +823,7 @@ export function buildCursorDelegationPlaybook(opts: {
         "qa-tdd-verify",
         "qaEngineer",
         "QA — TDD verify",
-        "Run the full test suite; confirm all specs and screen-flow ACs pass (exit code 0). Only mark todos [x] when the suite passes.",
+        "Use run_development_check(mode=verify) once after focused tests pass. Confirm all specs and required screen-flow evidence. Mark todos [x] only with a current successful verification receipt. Never rerun verify unless source changed or the prior run failed.",
         ["**/*.{test,spec}.*", "tests/**", ".docs/todo.md"]
       )
     );
@@ -853,7 +855,7 @@ export function buildCursorDelegationPlaybook(opts: {
     stages: filteredStages,
     resumeHint:
       (parentPickerBanner ? `${parentPickerBanner} ` : "") +
-      "HOST INSTRUCTIONS (llmRuntime=cursor): Run each delegationPlaybook.stages entry via Cursor Task using `subagent_type: stage.subagentType` and `model: stage.model` (NEVER pass raw 9r-* BYOK ids in Task.model — always use stage.model which is 'inherit' or an allowlisted Cursor slug). Do NOT call 9router. Before each Task call `get_pipeline_state({ workspaceRoot, projectRoot, recordStage: stage.id, recordRole: stage.role, recordStatus: 'start', skillKey: stage.skillKey })`; after each Task call `get_pipeline_state({ ..., recordStatus: 'done', checkGate: true })` (if `gate.ok === false`, fix before advancing). When `.docs/todo.md` is created after `sa-todo-and-specs`, call `run_development_pipeline` with `workflow: 'resume'` to expand Wave 2 per-slug stages. At the end of the pipeline, call `get_pipeline_state({ ..., recordStage: 'pipeline', recordStatus: 'done', recordMessage: 'Pipeline completed' })` so `.zteam/dashboard/index.html` shows Completed.",
+      "HOST INSTRUCTIONS (llmRuntime=cursor): Request one stage at a time using get_development_step; run it via Cursor Task using `subagent_type: stage.subagentType` and `model: stage.model` (NEVER pass raw 9r-* BYOK ids in Task.model — always use stage.model which is 'inherit' or an allowlisted Cursor slug). Do NOT call 9router. Before each Task call `get_pipeline_state({ workspaceRoot, projectRoot, recordStage: stage.id, recordRole: stage.role, recordStatus: 'start', skillKey: stage.skillKey })`; after each Task call `get_pipeline_state({ ..., recordStatus: 'done', checkGate: true })` (if `gate.ok === false`, fix before advancing). When `.docs/todo.md` is created after `sa-todo-and-specs`, call `run_development_pipeline` with `workflow: 'resume'` to expand Wave 2 per-slug stages. At the end of the pipeline, call `get_pipeline_state({ ..., recordStage: 'pipeline', recordStatus: 'done', recordMessage: 'Pipeline completed' })` so `.zteam/dashboard/index.html` shows Completed.",
   };
 }
 
@@ -2316,6 +2318,8 @@ export const writeZteamConfigToolShape = {
 };
 
 export const getPipelineStateToolShape = {
+  writerToken: z.string().optional().describe("Ownership token returned when starting SE; required for its subsequent progress/completion. A second writer is rejected."),
+  compact: z.boolean().optional().default(false).describe("Return concise observer state without the full checkpoint; recommended for frequent event updates"),
   workspaceRoot: z
     .string()
     .optional()
@@ -2350,6 +2354,8 @@ export const getPipelineStateToolShape = {
     .optional()
     .describe("Short summary of what the subagent is doing or delivered"),
   skillKey: z.string().optional().describe("Active role skill key if any"),
+  charsIn: z.number().int().nonnegative().optional().describe("Measured prompt characters, sent once at start; omit when unknown"),
+  charsOut: z.number().int().nonnegative().optional().describe("Measured response characters, sent once at completion; omit when unknown"),
   filesCount: z
     .number()
     .optional()

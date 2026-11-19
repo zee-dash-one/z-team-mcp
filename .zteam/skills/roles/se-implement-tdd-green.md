@@ -16,3 +16,8 @@ Make QA-red tests pass. Implement product code only — do not own `[x]` on todo
 - Deleting or weakening red tests to “pass”
 - Writing the first tests for a Flow & states slug (that is QA-red)
 - Fake green: files written without covering use cases
+
+## Execution budget
+- One active writer per slug. Keep its writerToken until done/error; the host does not edit the same source while this worker is active.
+- Run only the explicit focused tests while implementing. Reuse passing evidence until relevant source changes. Final verification belongs to QA.
+- Handoff: <=8 lines with changed paths, test command/result, remaining failing assertion and next action. Keep full logs in .docs/execution; do not paste repeated stacks or unchanged files.

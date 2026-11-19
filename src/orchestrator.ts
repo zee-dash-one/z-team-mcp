@@ -1,3 +1,4 @@
+import { claimWriter, releaseWriter, finalVerification, hasCurrentVerification, focusedCheck, runLoggedCommand } from "./execution-economy.js";
 import {
   MCP_DOTENV_PATH,
   ensurePackageEnvLoaded,
@@ -197,6 +198,7 @@ import {
 import {
   DASHBOARD_HTML_REL_PATH,
   LIVE_FEED_JS_PATH,
+  beginLiveRun,
   emitLiveEvent,
   ensureLiveDashboardFiles,
   formatCompactChatLine,
@@ -793,6 +795,8 @@ async function withHeartbeat<T>(
 
   const tick = (): void => {
     const secs = Math.round((Date.now() - started) / 1000);
+    const appRoot = getRunContext()?.appRoot;
+    if (appRoot) void emitLiveEvent({ appRoot, stage, status: "info", message: `Waiting for ${waitingFor} (${secs}s)` });
     progress.emit(
       stage,
       "heartbeat",
@@ -1101,29 +1105,7 @@ async function runTscSmoke(
     return { ok: true, log: "no tsconfig; smoke skipped" };
   }
   return withHeartbeat(stage, "tsc --noEmit smoke", async () => {
-    return new Promise((resolvePromise) => {
-      const child = spawn("npx", ["tsc", "--noEmit"], {
-        cwd: appRoot,
-        shell: true,
-        env: process.env,
-      });
-      let log = "";
-      child.stdout?.on("data", (chunk: Buffer) => {
-        log += chunk.toString();
-      });
-      child.stderr?.on("data", (chunk: Buffer) => {
-        log += chunk.toString();
-      });
-      child.on("error", (err) => {
-        resolvePromise({ ok: false, log: log + errorText(err) });
-      });
-      child.on("close", (code) => {
-        resolvePromise({
-          ok: code === 0,
-          log: log.trim() || `(exit ${code})`,
-        });
-      });
-    });
+    return runLoggedCommand("npx", ["tsc", "--noEmit"], appRoot, true);
   });
 }
 
@@ -1143,19 +1125,8 @@ async function runProjectTests(
     };
   }
 
-  const smoke = await runQaSmokeTests(appRoot);
-  if (!smoke.skipped && !smoke.ok) {
-    const cls = classifyTestFailure(smoke.log);
-    setErrorClass(cls);
-    return {
-      ok: false,
-      log: `QA smoke failed:\n${smoke.log}`,
-      errorClass: cls,
-    };
-  }
-
   return withHeartbeat(stage, "npx vitest run", async () => {
-    const result = await runCanonicalTests(appRoot);
+    const result = await finalVerification(appRoot);
     const errorClass = result.ok
       ? undefined
       : classifyTestFailure(result.log);
@@ -1523,6 +1494,9 @@ async function invokeWithRetry(
             ),
           ];
 
+    const telemetryRoot = getRunContext()?.appRoot;
+    if (telemetryRoot) await emitLiveEvent({ appRoot: telemetryRoot, stage: opts.stage, status: "info", model: opts.modelName,
+      charsIn: attemptMessages.reduce((n, m) => n + chunkToText(m).length, 0), message: `Model attempt ${i}/${attempts}` });
     try {
       let content = "";
       if (opts.useWriteFileTool && USE_WRITE_FILE_TOOL) {
@@ -1574,6 +1548,7 @@ async function invokeWithRetry(
       }
 
       lastContent = content;
+      if (telemetryRoot) await emitLiveEvent({ appRoot: telemetryRoot, stage: opts.stage, status: "info", charsOut: content.length, message: `Received response for attempt ${i}` });
       opts.validate?.(content);
       return { content };
     } catch (err) {
@@ -1602,6 +1577,7 @@ async function invokeWithRetry(
         "retry",
         `${i}/${attempts}: ${errorText(err)} (waiting ${delayMs}ms)`
       );
+      if (telemetryRoot) await emitLiveEvent({ appRoot: telemetryRoot, stage: opts.stage, status: "warn", message: `Retry ${i}/${attempts}: ${errorText(err)}` });
       await sleep(delayMs);
     }
   }
@@ -1631,24 +1607,27 @@ async function invokeRoleLlm(
   const primary = roleLlm(role);
   const progress = getProgress();
   const llm = makeLLM(primary.model, primary.maxTokens);
-  const withSkill = await messagesWithActiveSkill(role, messages, opts.stage);
+  const seenSystem = new Set<string>();
+  const compactMessages = messages.filter((message) => {
+    if (!(message instanceof SystemMessage)) return true;
+    const text = chunkToText(message);
+    if (seenSystem.has(text)) return false;
+    seenSystem.add(text);
+    return true;
+  });
+  const withSkill = await messagesWithActiveSkill(role, compactMessages, opts.stage);
   const ctx = getRunContext();
   const cfg = activeTeamConfig();
-  const charsIn = withSkill.reduce(
-    (acc, m) => acc + normalizeMessageContent(m.content).length,
-    0
-  );
   if (ctx?.appRoot) {
     await emitLiveEvent({
       appRoot: ctx.appRoot,
-      stage: opts.stage,
+      stage: `${opts.stage}:model`,
       role,
       model: primary.model,
       status: "start",
       from: "orchestrator",
       to: stageToLiveNodeId(opts.stage, role),
       projectType: cfg.projectType,
-      charsIn,
       message: `Calling ${role} (${primary.model})`,
     });
   }
@@ -1658,19 +1637,17 @@ async function invokeRoleLlm(
       modelName: primary.model,
       maxTokens: primary.maxTokens,
     });
-    const charsOut = normalizeMessageContent(res.content).length;
+    const charsOut = chunkToText(res).length;
     if (ctx?.appRoot) {
       await emitLiveEvent({
         appRoot: ctx.appRoot,
-        stage: opts.stage,
+        stage: `${opts.stage}:model`,
         role,
         model: primary.model,
         status: "done",
         from: stageToLiveNodeId(opts.stage, role),
         to: "orchestrator",
         projectType: cfg.projectType,
-        charsIn,
-        charsOut,
         message: `${role} responded (${charsOut} chars)`,
       });
     }
@@ -1685,7 +1662,7 @@ async function invokeRoleLlm(
       if (ctx?.appRoot) {
         await emitLiveEvent({
           appRoot: ctx.appRoot,
-          stage: opts.stage,
+          stage: `${opts.stage}:model`,
           role,
           model: primary.model,
           status: "error",
@@ -1705,7 +1682,7 @@ async function invokeRoleLlm(
     if (ctx?.appRoot) {
       await emitLiveEvent({
         appRoot: ctx.appRoot,
-        stage: opts.stage,
+        stage: `${opts.stage}:model`,
         role,
         model: fb,
         status: "warn",
@@ -1719,19 +1696,20 @@ async function invokeRoleLlm(
       ...opts,
       modelName: fb,
       maxTokens: primary.maxTokens,
+    }).catch(async (error) => {
+      if (ctx?.appRoot) await emitLiveEvent({ appRoot: ctx.appRoot, stage: `${opts.stage}:model`, role, status: "error", message: `Fallback failed: ${errorText(error)}` });
+      throw error;
     });
-    const charsOut = normalizeMessageContent(res.content).length;
+    const charsOut = chunkToText(res).length;
     if (ctx?.appRoot) {
       await emitLiveEvent({
         appRoot: ctx.appRoot,
-        stage: opts.stage,
+        stage: `${opts.stage}:model`,
         role,
         model: fb,
         status: "done",
         from: stageToLiveNodeId(opts.stage, role),
         to: "orchestrator",
-        charsIn,
-        charsOut,
         message: `${role} fallback (${fb}) responded (${charsOut} chars)`,
       });
     }
@@ -1844,7 +1822,7 @@ async function consultTeammate(opts: {
   } catch (err) {
     getProgress().emit(
       stage,
-      "warning",
+      "warn",
       `consult failed: ${errorText(err)}`
     );
     return "";
@@ -1857,6 +1835,7 @@ async function timedStage<T>(
   meta?: {
     pendingSpecs?: string[];
     pendingQaSpecs?: string[];
+    pendingTddRedSpecs?: string[];
     detail?: string;
     appRoot?: string;
     workflow?: string;
@@ -1871,6 +1850,11 @@ async function timedStage<T>(
   }
   const started = Date.now();
   const budget = stageBudgetMs(name);
+  const liveRoot = meta?.appRoot || getRunContext()?.appRoot;
+  const stageEvent = async (status: "start" | "done" | "error", message: string) => {
+    if (liveRoot) await emitLiveEvent({ appRoot: liveRoot, stage: name, status, message, workflow: meta?.workflow });
+  };
+  await stageEvent("start", meta?.detail || `Starting ${name}`);
   const detail = meta?.detail ? `; ${meta.detail}` : "";
   progress.emit(
     name,
@@ -1910,6 +1894,7 @@ async function timedStage<T>(
     const ms = Date.now() - started;
     recordStageTiming(name, ms, true);
     progress.emit(name, "stage", `done in ${ms}ms`);
+    await stageEvent("done", `Completed ${name} in ${ms}ms`);
     if (result && typeof result === "object") {
       return {
         ...(result as Record<string, unknown>),
@@ -1920,6 +1905,7 @@ async function timedStage<T>(
   } catch (err) {
     const ms = Date.now() - started;
     recordStageTiming(name, ms, false);
+    await stageEvent("error", `Failed ${name}: ${errorText(err)}`);
     progress.emit(
       name,
       "stage",
@@ -3759,6 +3745,9 @@ async function qaTddRedNode(
       const tests = stripSeQaTrailMarkers(testsRaw);
       const projectRoot = state.projectRoot || ".";
       const written = await writeParsedFiles(appRoot, tests, projectRoot);
+      const redPaths = written.filesWritten.filter(path => /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path));
+      const redResult = await focusedCheck(appRoot,slug,redPaths,"red");
+      if (!redResult.ok) throw new Error(`TDD red did not establish a behavioral failure for ${slug}: ${redResult.log}`);
       const remaining = pending.filter((s) => s !== slug);
       notify(
         "qaTddRed",
@@ -3812,10 +3801,10 @@ async function softwareEngineerNode(
         tscLog: smoke.log,
       });
       if (preVerify.ok) {
-        await markTodoDone(appRoot, "project-setup");
+        // QA owns completion, even when setup already exists on disk.
         notify(
           "softwareEngineer",
-          "project-setup already satisfies DoD on disk — marked [x]"
+          "project-setup satisfies structural DoD; completion awaits QA"
         );
         workPending = workPending.slice(1);
         if (workPending.length === 0) {
@@ -4260,12 +4249,6 @@ async function qaEngineerNode(
             `## Current spec: ${slug}`,
             specBody,
             "",
-            "## README.md",
-            readme,
-            "",
-            "## .docs/todo.md",
-            todo,
-            "",
             "## .docs/requirements.md",
             requirements,
             "",
@@ -4301,11 +4284,23 @@ async function qaEngineerNode(
       );
     }
 
-    const result = await runProjectTests(appRoot, "qaEngineer");
+    const candidateTests = [...new Set([
+      ...written.filesWritten.filter(path => /\.(?:test|spec)\.[cm]?[jt]sx?$/.test(path)),
+      ...Array.from(specBody.matchAll(/[a-zA-Z0-9_./-]+\.(?:test|spec)\.[cm]?[jt]sx?/g), match => match[0]),
+    ])];
+    const exactTests: string[] = [];
+    for (const path of candidateTests) if (await pathExists(join(appRoot,path))) exactTests.push(path);
+    // Intermediate QA uses the slug's tests. The last QA runs final verification once.
+    // An unmapped test scope falls back to the canonical suite, never silently skips tests.
+    const result = pendingQa.length <= 1
+      ? await runProjectTests(appRoot, "qaEngineer")
+      : exactTests.length
+        ? await focusedCheck(appRoot, slug, exactTests, "focused")
+        : await runCanonicalTests(appRoot);
 
     if (!result.ok) {
       const failureClass =
-        result.errorClass || classifyTestFailure(result.log);
+        ("errorClass" in result ? result.errorClass as TestFailureClass : undefined) || classifyTestFailure(result.log);
       setErrorClass(failureClass);
 
       if (failureClass === "bootstrap") {
@@ -4392,7 +4387,7 @@ async function qaEngineerNode(
 
     const remaining = pendingQa.filter((s) => s !== slug);
     const passed = [...passedBefore.filter((p) => p !== slug), slug];
-    await markTodoDone(appRoot, slug);
+    if (remaining.length === 0) for (const verifiedSlug of passed) await markTodoDone(appRoot, verifiedSlug);
     getProgress().setPending({
       pendingQaSpecs: remaining,
       qaIndex: remaining.length > 0 ? passed.length + 1 : qaTotalAll,
@@ -4403,7 +4398,7 @@ async function qaEngineerNode(
       appRoot,
       "qaEngineer",
       remaining.length > 0
-        ? `QA PASS ${slug} (marked [x]); ${remaining.length} spec(s) left`
+        ? `Focused QA PASS ${slug}; awaiting final verify; ${remaining.length} spec(s) left`
         : `QA PASS ${slug} (marked [x]); all tests passed`,
       {
         phase: remaining.length > 0 ? "qa" : "done",
@@ -5550,7 +5545,7 @@ const server = new McpServer(
 server.tool(
   "run_development_pipeline",
   [
-    "Runs a spec-driven LangGraph development pipeline under a project root.",
+    "Runs a spec-driven LangGraph development pipeline under a project root. Compact by default: full plan on disk, one stage returned; use get_development_step and run_development_check for scripted execution.",
     "START → workflowRouter picks a route (or use workflow override), then:",
     "Implementation TDD: scaffold → QA-red* → SE green* → delivery critic → QA-verify* (markTodoDone) → SA summary;",
     "full/docs: bootstrap → … → arch critic → (TDD chain if full; docs stops at finalize);",
@@ -5568,6 +5563,7 @@ server.tool(
     "On failure, check .docs/pipeline-result.json and resumeHint (prefer workflow=resume).",
   ].join(" "),
   {
+    compact: z.boolean().optional().default(true).describe("Return only the next delegated stage; full plan stays on disk"),
     userIdea: z.string().describe("The high-level idea or feature request"),
     workspaceRoot: workspaceRootArg,
     projectRoot: z
@@ -5626,6 +5622,7 @@ server.tool(
   async (
     {
       userIdea,
+      compact,
       workspaceRoot,
       projectRoot,
       workflow,
@@ -5717,6 +5714,11 @@ server.tool(
       };
     }
 
+    const directWriterToken = runtimeRes.runtime === "ninerouter" ? await claimWriter(appRoot,"__pipeline__") : undefined;
+    let observability;
+    try { observability = await beginLiveRun(appRoot, explicit || "full", teamConfig.projectType || "core", metrics.traceId); }
+    catch (error) { if (directWriterToken) await releaseWriter(appRoot,"__pipeline__",directWriterToken); throw error; }
+    session.emit("pipeline", "notify", `Dashboard: ${observability.dashboard} | LangGraph Studio: ${observability.studio} | ${observability.studioNote}`);
     if (runtimeRes.runtime === "cursor") {
       const [{ probe: hostProbe }, existingState] = await Promise.all([
         ensureHostProbeFile(appRoot),
@@ -5737,6 +5739,8 @@ server.tool(
         completedStageRecords: existingState?.stages,
       });
 
+      const playbookPath = join(appRoot, ".docs", "delegation-playbook.json");
+      await writeFile(playbookPath, JSON.stringify(playbook, null, 2));
       // Seed pending stage records into .docs/pipeline-state.json for resume tracking
       const stageRecords = { ...(existingState?.stages || {}) };
       const nowIso = new Date().toISOString();
@@ -5790,9 +5794,10 @@ server.tool(
                 cursorModels: teamConfig.cursorModels,
                 maxTokens: teamConfig.maxTokens,
                 hostProbe,
-                delegationPlaybook: playbook,
-                resumeHint: playbook.resumeHint,
-                notifications: session.lines,
+                observability,
+                delegationPlaybook: compact ? { wave: playbook.wave, stageCount: playbook.stages.length, stages: playbook.stages.slice(0, 1), userIdea:playbook.stages[0]?.id === "sa-requirements" ? playbook.userIdea : undefined, playbookPath, nextTool: "get_development_step" } : playbook,
+                resumeHint: compact ? "Execute the returned stage, record its result, then call get_development_step. Do not reload the full playbook." : playbook.resumeHint,
+                notifications: compact ? session.lines.slice(-1) : session.lines,
                 ms: Date.now() - started,
               },
               null,
@@ -5846,6 +5851,7 @@ server.tool(
               doctor.message
             );
             if (!doctor.ok) {
+              await emitLiveEvent({ appRoot, stage: "pipeline", status: "error", message: doctor.message });
               return {
                 content: [
                   {
@@ -5907,7 +5913,7 @@ server.tool(
                 failureKind: "",
                 resumeHint: "",
               },
-              { recursionLimit }
+              { recursionLimit, runName: "z-team-mcp", tags: ["zteam", explicit || "auto"], metadata: { zteamRunId: metrics.traceId, workflow: explicit || "auto" } }
             );
             session.emit(
               "pipeline",
@@ -5917,6 +5923,7 @@ server.tool(
             const live = session.lines;
             const merged = {
               ...result,
+              observability,
               appRoot: result.appRoot || appRoot,
               workspaceRoot: ws.root,
               workspaceSource: ws.source,
@@ -5935,7 +5942,20 @@ server.tool(
               content: [
                 {
                   type: "text" as const,
-                  text: JSON.stringify(merged, null, 2),
+                  text: JSON.stringify(compact ? {
+                    ok: !result.failureKind,
+                    workflow: result.workflow || mode,
+                    appRoot,
+                    observability,
+                    testsPassed: result.testsPassed,
+                    filesWrittenCount: result.filesWritten?.length || 0,
+                    pendingSpecs: result.pendingSpecs?.length || 0,
+                    pendingQaSpecs: result.pendingQaSpecs?.length || 0,
+                    failureKind: result.failureKind || undefined,
+                    resumeHint: result.resumeHint || undefined,
+                    reportPath: join(appRoot, PIPELINE_RESULT_PATH),
+                    chatBanner: live.at(-1),
+                  } : merged, null, 2),
                 },
               ],
             };
@@ -5974,7 +5994,7 @@ server.tool(
                       workspaceRoot: ws.root,
                       resumeHint: hint,
                       ...metricsSnapshot(),
-                      notifications: session.lines,
+                      notifications: compact ? session.lines.slice(-1) : session.lines,
                     },
                     null,
                     2
@@ -5986,6 +6006,7 @@ server.tool(
           } finally {
             session.close();
             clearMetrics();
+            if (directWriterToken) await releaseWriter(appRoot,"__pipeline__",directWriterToken);
           }
         })
     );
@@ -6235,10 +6256,41 @@ server.tool(
 );
 
 server.tool(
+  "run_development_check",
+  "Scripted checks with bounded diagnostic output and complete logs on disk. red/focused require explicit test paths. verify runs npm run verify (or project test) once per unchanged source; never weakens assertions.",
+  { workspaceRoot:workspaceRootArg, projectRoot:z.string().optional().default("."), mode:z.enum(["red","focused","verify"]), slug:z.string().optional(), tests:z.array(z.string()).optional(), writerToken:z.string().optional() },
+  async ({workspaceRoot,projectRoot,mode,slug,tests,writerToken}) => {
+    const resolved = mcpResolveWorkspace(workspaceRoot);
+    if (!resolved.ok) return resolved.result;
+    const root = resolveAppRoot(projectRoot || ".",resolved.ws.root);
+    try {
+      const result = mode === "verify" ? await finalVerification(root) : await focusedCheck(root,slug || "",tests || [],mode,writerToken);
+      return {isError:!result.ok,content:[{type:"text" as const,text:JSON.stringify(result)}]};
+    } catch (error) { return {isError:true,content:[{type:"text" as const,text:JSON.stringify({ok:false,error:errorText(error)})}]}; }
+  }
+);
+
+server.tool(
+  "get_development_step",
+  "Return only the next unfinished delegated stage from the on-disk plan. Never reload the complete plan for each slug.",
+  { workspaceRoot: workspaceRootArg, projectRoot:z.string().optional().default(".") },
+  async ({workspaceRoot,projectRoot}) => {
+    const resolved = mcpResolveWorkspace(workspaceRoot);
+    if (!resolved.ok) return resolved.result;
+    const appRoot = resolveAppRoot(projectRoot || ".",resolved.ws.root);
+    const playbook = JSON.parse(await readFile(join(appRoot,".docs/delegation-playbook.json"),"utf8"));
+    const state = await readPipelineState(appRoot);
+    const stage = playbook.stages.find((step: {id:string}) => state?.stages?.[step.id]?.status !== "done");
+    return {content:[{type:"text" as const,text:JSON.stringify({ok:true,stage:stage || null,userIdea:stage?.id === "sa-requirements" ? playbook.userIdea : undefined,remaining:playbook.stages.filter((step:{id:string})=>state?.stages?.[step.id]?.status !== "done").length,next:stage?"Run this stage, record done/error; then request the next step.":playbook.wave===1?"Request workflow=resume if implementation is required.":"Complete the pipeline only after final verification and required browser evidence."})}]};
+  }
+);
+
+server.tool(
   "get_pipeline_state",
   "Read (or push a live subagent event to) `.docs/pipeline-state.json` + `.zteam/dashboard/index.html` (9Router Canvas live view) + run mechanical stage gates. When running Cursor Task subagents, pass `recordStage` + `recordMessage` (`recordStatus`: start|done|error) to animate the HTML dashboard while keeping only `chatBanner` (1 short line) in chat.",
   getPipelineStateToolShape,
   async ({
+    compact,
     workspaceRoot,
     projectRoot,
     recordStage,
@@ -6247,6 +6299,9 @@ server.tool(
     recordMessage,
     skillKey,
     filesCount,
+    charsIn,
+    charsOut,
+    writerToken,
     checkGate,
     testExitCode,
     testOutput,
@@ -6258,6 +6313,19 @@ server.tool(
     assertSafeAppRoot(appRoot, projectRoot || ".");
     const dashFiles = await ensureLiveDashboardFiles(appRoot);
 
+    const writerSlug = recordStage?.match(/^se-(?:implement|fix)(?::(.+))?$/)?.[1] || (recordStage && /^se-(?:implement|fix)$/.test(recordStage) ? "__aggregate__" : "");
+    let ownedToken = writerToken;
+    if (writerSlug) {
+      try {
+        if (recordStatus === "start") ownedToken = await claimWriter(appRoot, writerSlug, writerToken);
+        else {
+          if (!writerToken) throw new Error("writerToken is required for updates to an owned slug");
+          await claimWriter(appRoot, writerSlug, writerToken);
+        }
+      } catch (error) {
+        return { isError:true, content:[{type:"text" as const,text:JSON.stringify({ok:false,error:errorText(error)})}] };
+      }
+    }
     let gate: StageGateResult | null = null;
     if (recordStage && (checkGate || recordStatus === "done")) {
       gate = await checkStageGate({
@@ -6268,6 +6336,20 @@ server.tool(
       });
     }
 
+    if (recordStage === "qa-tdd-verify" && recordStatus === "done" && !(await hasCurrentVerification(appRoot))) {
+      gate = { ...(gate || {stage:recordStage,checkedFiles:[],warnings:[]}), ok:false, reasons:[...(gate?.reasons || []), "Run run_development_check(mode=verify) successfully on the current source before completing QA."] };
+    }
+    if (recordStage === "pipeline" && recordStatus === "done") {
+      try {
+        const plan = JSON.parse(await readFile(join(appRoot,".docs/delegation-playbook.json"),"utf8"));
+        const checkpoint = await readPipelineState(appRoot);
+        const incomplete = plan.stages.filter((step:{id:string}) => checkpoint?.stages?.[step.id]?.status !== "done");
+        const verificationMissing = plan.stages.some((step:{id:string})=>step.id === "qa-tdd-verify") && !(await hasCurrentVerification(appRoot));
+        if (incomplete.length || verificationMissing) gate = {stage:recordStage,ok:false,checkedFiles:[],warnings:[],reasons:[...(incomplete.length ? [`${incomplete.length} scripted stage(s) remain unfinished`] : []),...(verificationMissing ? ["Current final verification is required"] : [])]};
+      } catch (error) {
+        gate = {stage:recordStage,ok:false,checkedFiles:[],warnings:[],reasons:[`Cannot validate delegated completion: ${errorText(error)}`]};
+      }
+    }
     const effectiveStatus =
       gate && !gate.ok && recordStatus === "done"
         ? "error"
@@ -6291,9 +6373,12 @@ server.tool(
         status: effectiveStatus,
         message: effectiveMessage,
         filesCount,
+        charsIn,
+        charsOut,
       });
     }
 
+    if (writerSlug && ownedToken && (recordStatus === "done" || recordStatus === "error")) await releaseWriter(appRoot, writerSlug, ownedToken);
     const [state, live] = await Promise.all([
       readPipelineState(appRoot),
       readLiveDashboardState(appRoot),
@@ -6320,20 +6405,23 @@ server.tool(
             {
               ok: Boolean(state || live) && (!gate || gate.ok),
               chatBanner,
-              gate,
+              gate: compact && gate ? {ok:gate.ok,reasons:gate.reasons.slice(0,6),warnings:gate.warnings.slice(0,4)} : gate,
+              writerToken: recordStatus === "start" ? ownedToken : undefined,
               dashboardHtml: dashFiles.htmlPath,
+              observability: live?.links,
+              runId: live?.runId,
               liveFeedJs: dashFiles.liveJsPath,
-              state: state || null,
+              state: compact ? undefined : state || null,
               liveSummary: live
                 ? {
                     activeStage: live.activeStage,
                     activeNode: live.activeNode,
                     pipelineStatus: live.pipelineStatus,
                     kpis: live.kpis,
-                    recentEvents: (live.events || []).slice(0, 6),
+                    recentEvents: (live.events || []).slice(0, compact ? 1 : 6),
                   }
                 : null,
-              workspace: diagnoseWorkspace(ws.root, ws.source),
+              workspace: compact ? undefined : diagnoseWorkspace(ws.root, ws.source),
               appRoot,
             },
             null,
