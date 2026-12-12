@@ -1,8 +1,21 @@
+---
+id: z-team-mcp.readme
+title: "Postmortems"
+summary: "Path: .docs/postmortems/ (package convention: use .docs/, not docs/)."
+kind: reference
+tags: [z-team-mcp, readme]
+status: stable
+updated: 2026-10-13
+parent: z-team-mcp
+---
+
 # Postmortems
+
+## Contexto
 
 Path: **`.docs/postmortems/`** (package convention: use `.docs/`, not `docs/`).
 
-Historical session plans were removed after shipping; live product docs are [`README.md`](../../README.md), [`.cursor/rules/`](../../.cursor/rules/), and [ADR](../adr-multiagent-flow.md).
+Historical session plans were removed after shipping; live product docs are `README.md` (`../../README.md`), `.cursor/rules/` (`../../.cursor/rules/`), and [ADR](../adr-multiagent-flow.md).
 
 | File | What |
 |------|------|

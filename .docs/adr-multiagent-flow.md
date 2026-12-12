@@ -1,8 +1,21 @@
+---
+id: z-team-mcp.adr-multiagent-flow
+title: "ADR: fluxo multiagente ideal (zTeam)"
+summary: "Status: Partially implemented — critics/gates/verify shipped; SE parallel + dependsOn still future Date: 2026-09-24 (updated 2026-09-25) Context: Review Pacman-Z — pipe linear frágil e"
+kind: reference
+tags: [z-team-mcp, adr, multiagent, flow]
+status: stable
+updated: 2026-10-13
+parent: z-team-mcp
+---
+
 # ADR: fluxo multiagente ideal (zTeam)
+
+## Contexto
 
 **Status:** Partially implemented — critics/gates/verify shipped; SE parallel + `dependsOn` still future  
 **Date:** 2026-09-24 (updated 2026-09-25)  
-**Context:** Review Pacman-Z — pipe linear frágil e **falso verde** em screen-flow (suite verde com overlays quebrados). Backlog aberto: [postmortem 8 §8](./postmortems/8-zteam-pipeline-review-improvements.md#8-checklist-de-verificação-quando-implementado).
+**Context:** Review Pacman-Z — pipe linear frágil e **falso verde** em screen-flow (suite verde com overlays quebrados). Backlog aberto: [postmortem 8 §8](./postmortems/8-zteam-pipeline-review-improvements-4.md#8-checklist-de-verificação-quando-implementado).
 
 ## Decisão
 

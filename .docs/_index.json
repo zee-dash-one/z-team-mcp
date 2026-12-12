@@ -1,0 +1,714 @@
+{
+ "format": "zk-index/1",
+ "generator": "zk 0.1.0",
+ "root": "z-team-mcp",
+ "docs_dir": ".docs",
+ "budgets": {"index_bytes": 4096, "doc_bytes": 12288, "section_bytes": 6144},
+ "count": 13,
+ "tokens_total": 17992,
+ "tags": {
+  "8": [
+   "z-team-mcp.8-zteam-pipeline-review-improvements",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-1",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-2",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-3",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-4",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-5"
+  ],
+  "adr": ["z-team-mcp.adr-multiagent-flow"],
+  "flow": ["z-team-mcp.adr-multiagent-flow"],
+  "improvements": [
+   "z-team-mcp.8-zteam-pipeline-review-improvements",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-1",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-2",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-3",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-4",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-5"
+  ],
+  "mapa": ["z-team-mcp"],
+  "multiagent": ["z-team-mcp.adr-multiagent-flow"],
+  "pipeline": [
+   "z-team-mcp.8-zteam-pipeline-review-improvements",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-1",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-2",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-3",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-4",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-5"
+  ],
+  "readme": ["z-team-mcp.readme"],
+  "review": [
+   "z-team-mcp.8-zteam-pipeline-review-improvements",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-1",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-2",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-3",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-4",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-5"
+  ],
+  "skills": ["z-team-mcp.todo-skills", "z-team-mcp.todo-skills-1", "z-team-mcp.todo-skills-2", "z-team-mcp.todo-skills-3"],
+  "todo": ["z-team-mcp.todo-skills", "z-team-mcp.todo-skills-1", "z-team-mcp.todo-skills-2", "z-team-mcp.todo-skills-3"],
+  "z-team-mcp": [
+   "z-team-mcp",
+   "z-team-mcp.8-zteam-pipeline-review-improvements",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-1",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-2",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-3",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-4",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-5",
+   "z-team-mcp.adr-multiagent-flow",
+   "z-team-mcp.readme",
+   "z-team-mcp.todo-skills",
+   "z-team-mcp.todo-skills-1",
+   "z-team-mcp.todo-skills-2",
+   "z-team-mcp.todo-skills-3"
+  ],
+  "zteam": [
+   "z-team-mcp.8-zteam-pipeline-review-improvements",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-1",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-2",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-3",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-4",
+   "z-team-mcp.8-zteam-pipeline-review-improvements-5"
+  ]
+ },
+ "docs": [
+  {
+   "id": "z-team-mcp",
+   "path": ".docs/INDEX.md",
+   "title": "z-team-mcp: mapa da documentação",
+   "summary": "Raiz da documentação do z-team-mcp: decisões de arquitetura, plano de skills e pós-mortems. Comece aqui e desça um nível por vez.",
+   "kind": "index",
+   "status": "stable",
+   "tags": [
+    "mapa",
+    "z-team-mcp"
+   ],
+   "parent": null,
+   "children": ["z-team-mcp.adr-multiagent-flow", "z-team-mcp.todo-skills", "z-team-mcp.8-zteam-pipeline-review-improvements", "z-team-mcp.readme"],
+   "updated": "2026-12-12",
+   "bytes": 1155,
+   "tokens": 330,
+   "sections": [
+    {
+     "anchor": "contexto",
+     "title": "Contexto",
+     "level": 2,
+     "tokens": 238,
+     "summary": "Documentação do z-team-mcp, o servidor MCP que coordena agentes em fluxo multiagente. Consulte com python3 zk find --q…"
+    }
+   ]
+  },
+  {
+   "id": "z-team-mcp.8-zteam-pipeline-review-improvements",
+   "path": ".docs/postmortems/8-zteam-pipeline-review-improvements.md",
+   "title": "Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade)",
+   "summary": "Status: partially implemented (atualizado 2026-03) — grande parte do harness entregue; itens abertos em §8 e multi-host em §11.",
+   "kind": "index",
+   "status": "stable",
+   "tags": [
+    "z-team-mcp",
+    "8",
+    "zteam",
+    "pipeline",
+    "review",
+    "improvements"
+   ],
+   "parent": "z-team-mcp",
+   "children": [
+    "z-team-mcp.8-zteam-pipeline-review-improvements-1",
+    "z-team-mcp.8-zteam-pipeline-review-improvements-2",
+    "z-team-mcp.8-zteam-pipeline-review-improvements-3",
+    "z-team-mcp.8-zteam-pipeline-review-improvements-4",
+    "z-team-mcp.8-zteam-pipeline-review-improvements-5"
+   ],
+   "updated": "2026-10-13",
+   "bytes": 2778,
+   "tokens": 794,
+   "sections": [
+    {
+     "anchor": "contexto",
+     "title": "Contexto",
+     "level": 2,
+     "tokens": 304,
+     "summary": "Status: partially implemented (atualizado 2026-03) — grande parte do harness entregue; itens abertos em §8 e multi-host…"
+    },
+    {"anchor": "partes", "title": "Partes", "level": 2, "tokens": 353, "summary": "Parte Quando ler"}
+   ]
+  },
+  {
+   "id": "z-team-mcp.8-zteam-pipeline-review-improvements-1",
+   "path": ".docs/postmortems/8-zteam-pipeline-review-improvements-1.md",
+   "title": "Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade) (parte 1)",
+   "summary": "Parte 1 de Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade): 0. Resumo do diagnóstico; 1. Melhorias derivadas do review (acionáveis).",
+   "kind": "reference",
+   "status": "stable",
+   "tags": [
+    "z-team-mcp",
+    "8",
+    "zteam",
+    "pipeline",
+    "review",
+    "improvements"
+   ],
+   "parent": "z-team-mcp.8-zteam-pipeline-review-improvements",
+   "children": [],
+   "updated": "2026-10-13",
+   "bytes": 7624,
+   "tokens": 2179,
+   "sections": [
+    {
+     "anchor": "contexto",
+     "title": "Contexto",
+     "level": 2,
+     "tokens": 65,
+     "summary": "Parte 1 de 5 de Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade). Seções: 0. Resumo do diagnóstico; 1.…"
+    },
+    {"anchor": "0-resumo-do-diagnóstico", "title": "0. Resumo do diagnóstico", "level": 2, "tokens": 364, "summary": "Camada Causa-raiz dominante"},
+    {
+     "anchor": "1-melhorias-derivadas-do-review-acionáveis",
+     "title": "1. Melhorias derivadas do review (acionáveis)",
+     "level": 2,
+     "tokens": 1589,
+     "summary": "Cada item: ID · severidade · onde · critério de aceite. Referências § do review entre parênteses."
+    },
+    {"anchor": "11-mcp-surface-e-schema", "title": "1.1 MCP surface e schema", "level": 3, "tokens": 392, "summary": "ID Sev. Melhoria Onde Critério de aceite"},
+    {"anchor": "12-runtime-config-e-defaults", "title": "1.2 Runtime, config e defaults", "level": 3, "tokens": 313, "summary": "ID Sev. Melhoria Onde Critério de aceite"},
+    {"anchor": "13-documentação-e-skill", "title": "1.3 Documentação e skill", "level": 3, "tokens": 195, "summary": "ID Sev. Melhoria Onde Critério de aceite"},
+    {
+     "anchor": "14-gates-de-qualidade-falso-verde--screen-flow",
+     "title": "1.4 Gates de qualidade (falso verde / screen-flow)",
+     "level": 3,
+     "tokens": 509,
+     "summary": "ID Sev. Melhoria Onde Critério de aceite"
+    },
+    {"anchor": "15-gaps-de-produto-observados-secundários", "title": "1.5 Gaps de produto observados (secundários)", "level": 3, "tokens": 138, "summary": "ID Sev. Melhoria Nota"}
+   ]
+  },
+  {
+   "id": "z-team-mcp.8-zteam-pipeline-review-improvements-2",
+   "path": ".docs/postmortems/8-zteam-pipeline-review-improvements-2.md",
+   "title": "Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade) (parte 2)",
+   "summary": "Parte 2 de Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade): 2. Capacidades isoladas do orquestrador.",
+   "kind": "reference",
+   "status": "stable",
+   "tags": [
+    "z-team-mcp",
+    "8",
+    "zteam",
+    "pipeline",
+    "review",
+    "improvements"
+   ],
+   "parent": "z-team-mcp.8-zteam-pipeline-review-improvements",
+   "children": [],
+   "updated": "2026-10-13",
+   "bytes": 7722,
+   "tokens": 2207,
+   "sections": [
+    {
+     "anchor": "contexto",
+     "title": "Contexto",
+     "level": 2,
+     "tokens": 56,
+     "summary": "Parte 2 de 5 de Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade). Seções: 2. Capacidades isoladas do o…"
+    },
+    {"anchor": "2-capacidades-isoladas-do-orquestrador", "title": "2. Capacidades isoladas do orquestrador", "level": 2, "tokens": 2000, "summary": ""},
+    {
+     "anchor": "21-problema-histórico",
+     "title": "2.1 Problema (histórico)",
+     "level": 3,
+     "tokens": 120,
+     "summary": "No Pacman-Z original, sem tools de config, o agent improvisou bootstrap (config à mão, skill de outro repo). Mitigado:…"
+    },
+    {
+     "anchor": "22-família-a--setup--harness-sem-time-de-produto",
+     "title": "2.2 Família A — setup / harness (sem time de produto)",
+     "level": 3,
+     "tokens": 280,
+     "summary": "Executar sem disparar SA→TA→SE→QA de feature:"
+    },
+    {
+     "anchor": "23-família-b--fatias-de-trabalho-do-time",
+     "title": "2.3 Família B — fatias de trabalho do time",
+     "level": 3,
+     "tokens": 467,
+     "summary": "Estas usam agentes, mas com escopo delimitado (não greenfield full de N specs):"
+    },
+    {
+     "anchor": "24-análise-isolada--todo-o-time-ou-um-agente",
+     "title": "2.4 Análise isolada — todo o time ou um agente",
+     "level": 3,
+     "tokens": 262,
+     "summary": "Modo Papéis Entrada Saída típica Não faz"
+    },
+    {
+     "anchor": "25-feature-única--contrato-do-time-na-mesma-spec",
+     "title": "2.5 Feature única — contrato do time na mesma spec",
+     "level": 3,
+     "tokens": 231,
+     "summary": "Quando o utilizador pede apenas uma feature:"
+    },
+    {
+     "anchor": "26-contrato-de-isolamento-writes",
+     "title": "2.6 Contrato de isolamento (writes)",
+     "level": 3,
+     "tokens": 316,
+     "summary": "Sem side-effects indevidos: “só config” / “só skill” / “só analyze” nunca marcam todos [x] nem correm SE full."
+    },
+    {"anchor": "27-critérios-de-aceite", "title": "2.7 Critérios de aceite", "level": 3, "tokens": 191, "summary": "Só configurar o projeto e parar — sem run_development_pipeline full."},
+    {"anchor": "28-relação-com-outros-itens", "title": "2.8 Relação com outros itens", "level": 3, "tokens": 123, "summary": "R-MCP-01 / R-MCP-04: tools + workflow / slug / role / scope no schema."}
+   ]
+  },
+  {
+   "id": "z-team-mcp.8-zteam-pipeline-review-improvements-3",
+   "path": ".docs/postmortems/8-zteam-pipeline-review-improvements-3.md",
+   "title": "Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade) (parte 3)",
+   "summary": "Parte 3 de Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade): 3. TDD — testes primeiro, código depois; 4. UI/UX dono do fluxo por funcionalidade; 5. Estratégia de tipo de projeto.",
+   "kind": "reference",
+   "status": "stable",
+   "tags": [
+    "z-team-mcp",
+    "8",
+    "zteam",
+    "pipeline",
+    "review",
+    "improvements"
+   ],
+   "parent": "z-team-mcp.8-zteam-pipeline-review-improvements",
+   "children": [],
+   "updated": "2026-10-13",
+   "bytes": 6228,
+   "tokens": 1780,
+   "sections": [
+    {
+     "anchor": "contexto",
+     "title": "Contexto",
+     "level": 2,
+     "tokens": 79,
+     "summary": "Parte 3 de 5 de Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade). Seções: 3. TDD — testes primeiro, có…"
+    },
+    {"anchor": "3-tdd--testes-primeiro-código-depois", "title": "3. TDD — testes primeiro, código depois", "level": 2, "tokens": 565, "summary": ""},
+    {
+     "anchor": "31-problema-histórico--tdd-entregue",
+     "title": "3.1 Problema (histórico) — TDD **entregue**",
+     "level": 3,
+     "tokens": 89,
+     "summary": "Antes: … → scaffold → SE* → QA* → … (Pacman-Z: QA omitiu screen-flow). Hoje: … → scaffold → qaTddRed → SE → qaVerify —…"
+    },
+    {
+     "anchor": "32-ordem-alvo",
+     "title": "3.2 Ordem alvo",
+     "level": 3,
+     "tokens": 110,
+     "summary": "… → scaffold → QA (red: testes a partir das specs) → SE (green: código até passar) → QA (verify + gaps / regressão) → …"
+    },
+    {"anchor": "33-responsabilidades", "title": "3.3 Responsabilidades", "level": 3, "tokens": 166, "summary": "Fase Agente Faz Não faz"},
+    {
+     "anchor": "34-critérios-de-aceite-processo",
+     "title": "3.4 Critérios de aceite (processo)",
+     "level": 3,
+     "tokens": 101,
+     "summary": "Para cada slug marcado para implementação, existem testes red antes do primeiro write SE desse slug."
+    },
+    {"anchor": "35-impacto-de-implementação-futuro", "title": "3.5 Impacto de implementação (futuro)", "level": 3, "tokens": 87, "summary": "Grafo / playbook: nó qaTddRed antes de softwareEngineer."},
+    {"anchor": "4-uiux-dono-do-fluxo-por-funcionalidade", "title": "4. UI/UX dono do fluxo por funcionalidade", "level": 2, "tokens": 447, "summary": ""},
+    {
+     "anchor": "41-problema",
+     "title": "4.1 Problema",
+     "level": 3,
+     "tokens": 60,
+     "summary": "Hoje UX cobre juice e look-and-feel (.docs/ui-ux.md) + enrich por slug. No Pacman-Z isso não exigiu matriz testável de…"
+    },
+    {"anchor": "42-ownership-desejado", "title": "4.2 Ownership desejado", "level": 3, "tokens": 144, "summary": "Para cada funcionalidade/spec com superfície humana, UI/UX é responsável por:"},
+    {"anchor": "43-pontos-no-grafo", "title": "4.3 Pontos no grafo", "level": 3, "tokens": 129, "summary": "Momento Artefacto / ação"},
+    {
+     "anchor": "44-critério-de-aceite-produto",
+     "title": "4.4 Critério de aceite (produto)",
+     "level": 3,
+     "tokens": 47,
+     "summary": "O defeito §8 (PAUSED + Generating maze + gameplay) seria barrado por matriz UX + teste red de exclusivity + SE green."
+    },
+    {
+     "anchor": "45-flag-por-tipo-de-projeto",
+     "title": "4.5 Flag por tipo de projeto",
+     "level": 3,
+     "tokens": 56,
+     "summary": "needsUiFlow true para webgame, webapp, mobile, frontend, fullstack com UI; false/leve para backend, library, cli-dos se…"
+    },
+    {"anchor": "5-estratégia-de-tipo-de-projeto", "title": "5. Estratégia de tipo de projeto", "level": 2, "tokens": 516, "summary": ""},
+    {
+     "anchor": "51-por-quê",
+     "title": "5.1 Por quê",
+     "level": 3,
+     "tokens": 45,
+     "summary": "Scaffold, DoD, skills e rigor de UX/TDD diferem entre webgame, CRUD e backend. Sem tipagem, o pipeline aplica o mesmo m…"
+    },
+    {"anchor": "52-taxonomia-inicial-extensível", "title": "5.2 Taxonomia inicial (extensível)", "level": 3, "tokens": 234, "summary": "projectType Exemplos Ênfases"},
+    {
+     "anchor": "53-quando-e-onde-definir",
+     "title": "5.3 Quando e onde definir",
+     "level": 3,
+     "tokens": 92,
+     "summary": "Cedo: capacidade config (§2.2) / @zteam/config / SA — projectType em .zteam/config.json e/ou .docs/project-type.md."
+    },
+    {"anchor": "54-gates-por-tipo-exemplos", "title": "5.4 Gates por tipo (exemplos)", "level": 3, "tokens": 136, "summary": "Tipo Gate mínimo além do genérico"}
+   ]
+  },
+  {
+   "id": "z-team-mcp.8-zteam-pipeline-review-improvements-4",
+   "path": ".docs/postmortems/8-zteam-pipeline-review-improvements-4.md",
+   "title": "Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade) (parte 4)",
+   "summary": "Parte 4 de Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade): 6. Skills por agente × fase × tipo de projeto; 7. Priorização sugerida (execução futura); 8. Checklist de verificação (q",
+   "kind": "reference",
+   "status": "stable",
+   "tags": [
+    "z-team-mcp",
+    "8",
+    "zteam",
+    "pipeline",
+    "review",
+    "improvements"
+   ],
+   "parent": "z-team-mcp.8-zteam-pipeline-review-improvements",
+   "children": [],
+   "updated": "2026-10-13",
+   "bytes": 7840,
+   "tokens": 2240,
+   "sections": [
+    {
+     "anchor": "contexto",
+     "title": "Contexto",
+     "level": 2,
+     "tokens": 96,
+     "summary": "Parte 4 de 5 de Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade). Seções: 6. Skills por agente × fase…"
+    },
+    {"anchor": "6-skills-por-agente--fase--tipo-de-projeto", "title": "6. Skills por agente × fase × tipo de projeto", "level": 2, "tokens": 630, "summary": ""},
+    {
+     "anchor": "61-objetivo",
+     "title": "6.1 Objetivo",
+     "level": 3,
+     "tokens": 71,
+     "summary": "Skills bem definidas, focadas, usadas em cada stage — não um monolito. Declaram: papel, fase, tipos aplicáveis, entrada…"
+    },
+    {"anchor": "62-localização-proposta", "title": "6.2 Localização proposta", "level": 3, "tokens": 71, "summary": ".zteam/skills/<agent>/<phase>/ ou por projectType"},
+    {"anchor": "63-fases-canônicas", "title": "6.3 Fases canônicas", "level": 3, "tokens": 168, "summary": "Fase id Agente Notas"},
+    {"anchor": "64-exemplos-de-skills", "title": "6.4 Exemplos de skills", "level": 3, "tokens": 175, "summary": "Skill Foco"},
+    {"anchor": "65-matriz-de-resolução", "title": "6.5 Matriz de resolução", "level": 3, "tokens": 50, "summary": "skillKey = resolve(role, phase, projectType)"},
+    {
+     "anchor": "66-critérios-de-aceite-catálogo",
+     "title": "6.6 Critérios de aceite (catálogo)",
+     "level": 3,
+     "tokens": 83,
+     "summary": "Cada skill ≤ 1 página: missão, checklist, anti-padrões, artefactos."
+    },
+    {"anchor": "7-priorização-sugerida-execução-futura", "title": "7. Priorização sugerida (execução futura)", "level": 2, "tokens": 925, "summary": ""},
+    {"anchor": "p0--desbloqueia-confiabilidade-e-dod", "title": "P0 — Desbloqueia confiabilidade e DoD", "level": 3, "tokens": 166, "summary": "ID Item Origem"},
+    {"anchor": "p1--fatias-de-trabalho--ux", "title": "P1 — Fatias de trabalho + UX", "level": 3, "tokens": 140, "summary": "ID Item Origem"},
+    {"anchor": "p2--tipagem-e-skills", "title": "P2 — Tipagem e skills", "level": 3, "tokens": 82, "summary": "ID Item Origem"},
+    {
+     "anchor": "p3--hosts-multi-llm-cursor--copilot--opencode",
+     "title": "P3 — Hosts multi-LLM (Cursor → Copilot → OpenCode)",
+     "level": 3,
+     "tokens": 268,
+     "summary": "Preparar o pacote zteam para ser consumido por outras LLMs/IDEs: primeiro com riqueza máxima no Cursor, depois GitHub C…"
+    },
+    {"anchor": "p4--higiene-e-documentação-viva", "title": "P4 — Higiene e documentação viva", "level": 3, "tokens": 255, "summary": "ID Item Foco"},
+    {
+     "anchor": "8-checklist-de-verificação-quando-implementado",
+     "title": "8. Checklist de verificação (quando implementado)",
+     "level": 2,
+     "tokens": 332,
+     "summary": "[x] Config template com uiUxDesigner; sem mixed_runtime por omitir UX"
+    },
+    {"anchor": "9-fora-de-escopo-deste-documento", "title": "9. Fora de escopo deste documento", "level": 2, "tokens": 82, "summary": "Hotfix do CSS/[hidden] no app Pacman-Z."}
+   ]
+  },
+  {
+   "id": "z-team-mcp.8-zteam-pipeline-review-improvements-5",
+   "path": ".docs/postmortems/8-zteam-pipeline-review-improvements-5.md",
+   "title": "Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade) (parte 5)",
+   "summary": "Parte 5 de Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade): 10. Conclusão; 11. Multi-host LLM — Skills e configuração por IDE; 12. Matriz das 9 Camadas (System Design + AI Stack).",
+   "kind": "reference",
+   "status": "stable",
+   "tags": [
+    "z-team-mcp",
+    "8",
+    "zteam",
+    "pipeline",
+    "review",
+    "improvements"
+   ],
+   "parent": "z-team-mcp.8-zteam-pipeline-review-improvements",
+   "children": [],
+   "updated": "2026-10-13",
+   "bytes": 6885,
+   "tokens": 1968,
+   "sections": [
+    {
+     "anchor": "contexto",
+     "title": "Contexto",
+     "level": 2,
+     "tokens": 80,
+     "summary": "Parte 5 de 5 de Plano de melhorias zTeam — review Pacman-Z (pipeline + qualidade). Seções: 10. Conclusão; 11. Multi-hos…"
+    },
+    {
+     "anchor": "10-conclusão",
+     "title": "10. Conclusão",
+     "level": 2,
+     "tokens": 177,
+     "summary": "O review mostrou falhas estruturais: porta de entrada zteam (MCP/skill/config em drift), falta de capacidades isoladas…"
+    },
+    {"anchor": "11-multi-host-llm--skills-e-configuração-por-ide", "title": "11. Multi-host LLM — Skills e configuração por IDE", "level": 2, "tokens": 541, "summary": ""},
+    {"anchor": "111-objetivo", "title": "11.1 Objetivo", "level": 3, "tokens": 149, "summary": "O orquestrador deve ser usável por outras LLMs, com onboarding e Skills específicos por ambiente:"},
+    {"anchor": "112-o-que-diferenciar-por-llmhost", "title": "11.2 O que diferenciar por LLM/host", "level": 3, "tokens": 214, "summary": "Dimensão Cursor Copilot OpenCode"},
+    {
+     "anchor": "113-entregáveis-tarefas-p3-13",
+     "title": "11.3 Entregáveis (tarefas P3-1..3)",
+     "level": 3,
+     "tokens": 163,
+     "summary": "P3-1 Cursor: enriquecer skill/rules com matriz de capacidades §2, tools MCP completas, restart MCP, uiUxDesigner obriga…"
+    },
+    {
+     "anchor": "12-matriz-das-9-camadas-system-design--ai-stack",
+     "title": "12. Matriz das 9 Camadas (System Design + AI Stack)",
+     "level": 2,
+     "tokens": 995,
+     "summary": "Para cobrir de ponta a ponta as 9 camadas de arquitetura moderna (1. Clients & Interfaces · 2. Edge, DNS & Traffic · 3.…"
+    },
+    {
+     "anchor": "121-solução-a--tabela-compacta-nos-11-h2-existentes-de-technologiesmd",
+     "title": "12.1 Solução A — Tabela compacta nos 11 H2 existentes de `technologies.md`",
+     "level": 3,
+     "tokens": 240,
+     "summary": "Sem novos H2 obrigatórios (evita LlmContentError(\"parse_failed\") em modelos free) e sem flags booleanas no SA."
+    },
+    {
+     "anchor": "122-solução-b--perfis-default-por-projecttype-nas-skills-ta-technologies-",
+     "title": "12.2 Solução B — Perfis default por `projectType` nas skills `ta-technologies-*`",
+     "level": 3,
+     "tokens": 194,
+     "summary": "Injetados automaticamente via resolveSkill (src/skill-resolve.ts), garantindo zero-bloat:"
+    },
+    {
+     "anchor": "123-solução-c--crítico-de-arquitetura-bidirecional-findarchitecturecoveragegaps",
+     "title": "12.3 Solução C — Crítico de arquitetura bidirecional (`findArchitectureCoverage…",
+     "level": 3,
+     "tokens": 294,
+     "summary": "Evoluir findArchitectureCoverageGaps em src/verify-delivery.ts (../../src/verify-delivery.ts) (heurística determinístic…"
+    },
+    {
+     "anchor": "124-solução-d--qualifiers-de-tdd-conectados-às-camadas",
+     "title": "12.4 Solução D — Qualifiers de TDD conectados às camadas",
+     "level": 3,
+     "tokens": 138,
+     "summary": "Camadas 1–2: cobertas por screenflow e forms."
+    }
+   ]
+  },
+  {
+   "id": "z-team-mcp.adr-multiagent-flow",
+   "path": ".docs/adr-multiagent-flow.md",
+   "title": "ADR: fluxo multiagente ideal (zTeam)",
+   "summary": "Status: Partially implemented — critics/gates/verify shipped; SE parallel + dependsOn still future Date: 2026-09-24 (updated 2026-09-25) Context: Review Pacman-Z — pipe linear frágil e",
+   "kind": "reference",
+   "status": "stable",
+   "tags": [
+    "z-team-mcp",
+    "adr",
+    "multiagent",
+    "flow"
+   ],
+   "parent": "z-team-mcp",
+   "children": [],
+   "updated": "2026-10-13",
+   "bytes": 4358,
+   "tokens": 1246,
+   "sections": [
+    {"anchor": "contexto", "title": "Contexto", "level": 2, "tokens": 124, "summary": "Status: Partially implemented — critics/gates/verify shipped; SE parallel + dependsOn still future"},
+    {
+     "anchor": "decisão",
+     "title": "Decisão",
+     "level": 2,
+     "tokens": 151,
+     "summary": "Evoluir o orquestrador de uma cadeia SA→TA→SE→QA para um sistema com critics, gates, grafo de specs (dependsOn), integr…"
+    },
+    {"anchor": "fluxo-alvo", "title": "Fluxo-alvo", "level": 2, "tokens": 176, "summary": "flowchart TD"},
+    {"anchor": "já-no-pipe-atual", "title": "Já no pipe atual", "level": 2, "tokens": 221, "summary": "Ideal Aproximação atual"},
+    {
+     "anchor": "schema--docspipeline-statejson",
+     "title": "Schema — `.docs/pipeline-state.json`",
+     "level": 2,
+     "tokens": 65,
+     "summary": "Já existe writer via pipeline-state.ts / progress packs. Forma canônica continua evoluindo; ver também .docs/architectu…"
+    },
+    {"anchor": "schema--dependson-no-todo-futuro", "title": "Schema — `dependsOn` no todo (futuro)", "level": 2, "tokens": 100, "summary": "[ ] project-setup: Scaffold"},
+    {"anchor": "papéis-resumo", "title": "Papéis (resumo)", "level": 2, "tokens": 139, "summary": "Papel Faz Não faz"},
+    {"anchor": "anti-padrões", "title": "Anti-padrões", "level": 2, "tokens": 65, "summary": "Todo [x] sem Files to touch / smoke"},
+    {"anchor": "próximos-passos-de-implementação", "title": "Próximos passos de implementação", "level": 2, "tokens": 82, "summary": "Parser dependsOn + waves seriais"}
+   ]
+  },
+  {
+   "id": "z-team-mcp.readme",
+   "path": ".docs/postmortems/README.md",
+   "title": "Postmortems",
+   "summary": "Path: .docs/postmortems/ (package convention: use .docs/, not docs/).",
+   "kind": "reference",
+   "status": "stable",
+   "tags": [
+    "z-team-mcp",
+    "readme"
+   ],
+   "parent": "z-team-mcp",
+   "children": [],
+   "updated": "2026-10-13",
+   "bytes": 876,
+   "tokens": 251,
+   "sections": [
+    {"anchor": "contexto", "title": "Contexto", "level": 2, "tokens": 181, "summary": "Path: .docs/postmortems/ (package convention: use .docs/, not docs/)."}
+   ]
+  },
+  {
+   "id": "z-team-mcp.todo-skills",
+   "path": ".docs/todo-skills.md",
+   "title": "Todo — skills (role × phase × projectType)",
+   "summary": "Backlog vivo do pacote MCP para role skills (Fase 9 entregue: inventário, stubs, H4 wiring, pilots via samples/zteam-skills-lab).",
+   "kind": "index",
+   "status": "stable",
+   "tags": [
+    "z-team-mcp",
+    "todo",
+    "skills"
+   ],
+   "parent": "z-team-mcp",
+   "children": ["z-team-mcp.todo-skills-1", "z-team-mcp.todo-skills-2", "z-team-mcp.todo-skills-3"],
+   "updated": "2026-10-13",
+   "bytes": 1772,
+   "tokens": 507,
+   "sections": [
+    {
+     "anchor": "contexto",
+     "title": "Contexto",
+     "level": 2,
+     "tokens": 244,
+     "summary": "Backlog vivo do pacote MCP para role skills (Fase 9 entregue: inventário, stubs, H4 wiring, pilots via samples/zteam-sk…"
+    },
+    {"anchor": "partes", "title": "Partes", "level": 2, "tokens": 154, "summary": "Parte Quando ler"}
+   ]
+  },
+  {
+   "id": "z-team-mcp.todo-skills-1",
+   "path": ".docs/todo-skills-1.md",
+   "title": "Todo — skills (role × phase × projectType) (parte 1)",
+   "summary": "Parte 1 de Todo — skills (role × phase × projectType): Charter (Fase 9); Próximo trabalho; On disk (stub | pilot) — smoke verifica estes paths.",
+   "kind": "reference",
+   "status": "stable",
+   "tags": [
+    "z-team-mcp",
+    "todo",
+    "skills"
+   ],
+   "parent": "z-team-mcp.todo-skills",
+   "children": [],
+   "updated": "2026-10-13",
+   "bytes": 4209,
+   "tokens": 1203,
+   "sections": [
+    {
+     "anchor": "contexto",
+     "title": "Contexto",
+     "level": 2,
+     "tokens": 57,
+     "summary": "Parte 1 de 3 de Todo — skills (role × phase × projectType). Seções: Charter (Fase 9); Próximo trabalho; On disk (stub p…"
+    },
+    {
+     "anchor": "charter-fase-9",
+     "title": "Charter (Fase 9)",
+     "level": 2,
+     "tokens": 418,
+     "summary": "Skills focadas (≤1 página) por (role, phase, projectType qualifier) injectadas em invokeRoleLlm / playbook Cursor — sem…"
+    },
+    {"anchor": "taxonomia", "title": "Taxonomia", "level": 3, "tokens": 192, "summary": "Campo Valores"},
+    {"anchor": "resolução", "title": "Resolução", "level": 3, "tokens": 75, "summary": "exact {role}-{phase}-{projectType qualifier} → else {role}-{phase}-core"},
+    {
+     "anchor": "fora-de-escopo",
+     "title": "Fora de escopo",
+     "level": 3,
+     "tokens": 79,
+     "summary": "Skills para nós heurísticos (fidelityCritic, scaffoldPrepare, …) além do stub se-delivery-critic-core"
+    },
+    {
+     "anchor": "próximo-trabalho",
+     "title": "Próximo trabalho",
+     "level": 2,
+     "tokens": 272,
+     "summary": "[x] 9-Layer System Design + AI Stack: incluir tabela das 9 camadas (adopt defer none) nas skills ta-technologies-*, qua…"
+    },
+    {
+     "anchor": "on-disk-stub--pilot--smoke-verifica-estes-paths",
+     "title": "On disk (stub | pilot) — smoke verifica estes paths",
+     "level": 2,
+     "tokens": 331,
+     "summary": "Lista de ficheiros que devem existir sob .zteam/skills/roles/:"
+    }
+   ]
+  },
+  {
+   "id": "z-team-mcp.todo-skills-2",
+   "path": ".docs/todo-skills-2.md",
+   "title": "Todo — skills (role × phase × projectType) (parte 2)",
+   "summary": "Parte 2 de Todo — skills (role × phase × projectType): Catálogo detalhado.",
+   "kind": "reference",
+   "status": "stable",
+   "tags": [
+    "z-team-mcp",
+    "todo",
+    "skills"
+   ],
+   "parent": "z-team-mcp.todo-skills",
+   "children": [],
+   "updated": "2026-10-13",
+   "bytes": 7953,
+   "tokens": 2273,
+   "sections": [
+    {"anchor": "contexto", "title": "Contexto", "level": 2, "tokens": 37, "summary": "Parte 2 de 3 de Todo — skills (role × phase × projectType). Seções: Catálogo detalhado."},
+    {
+     "anchor": "catálogo-detalhado",
+     "title": "Catálogo detalhado",
+     "level": 2,
+     "tokens": 2131,
+     "summary": "ID File Role Phase Type needsUiFlow Prio Status Mission Artefacts DoD / anti-patterns Prompt / node"
+    }
+   ]
+  },
+  {
+   "id": "z-team-mcp.todo-skills-3",
+   "path": ".docs/todo-skills-3.md",
+   "title": "Todo — skills (role × phase × projectType) (parte 3)",
+   "summary": "Parte 3 de Todo — skills (role × phase × projectType): Planned (sem ficheiro ainda) — P2/P3; N/A — nós sem skill LLM; Wiring (H4) — concluído; Checklist fase 9 — concluído.",
+   "kind": "reference",
+   "status": "stable",
+   "tags": [
+    "z-team-mcp",
+    "todo",
+    "skills"
+   ],
+   "parent": "z-team-mcp.todo-skills",
+   "children": [],
+   "updated": "2026-10-13",
+   "bytes": 3547,
+   "tokens": 1014,
+   "sections": [
+    {
+     "anchor": "contexto",
+     "title": "Contexto",
+     "level": 2,
+     "tokens": 68,
+     "summary": "Parte 3 de 3 de Todo — skills (role × phase × projectType). Seções: Planned (sem ficheiro ainda) — P2/P3; N/A — nós sem…"
+    },
+    {"anchor": "planned-sem-ficheiro-ainda--p2p3", "title": "Planned (sem ficheiro ainda) — P2/P3", "level": 2, "tokens": 451, "summary": "ID Skill key sugerida Role Phase Type Notas"},
+    {"anchor": "na--nós-sem-skill-llm", "title": "N/A — nós sem skill LLM", "level": 2, "tokens": 106, "summary": "Node Motivo"},
+    {"anchor": "wiring-h4--concluído", "title": "Wiring (H4) — concluído", "level": 2, "tokens": 144, "summary": "[x] resolveSkill / resolveSkillSync + skillFileCandidates em src/skill-resolve.ts"},
+    {"anchor": "checklist-fase-9--concluído", "title": "Checklist fase 9 — concluído", "level": 2, "tokens": 111, "summary": "[x] Charter neste ficheiro + roles/README"}
+   ]
+  }
+ ]
+}

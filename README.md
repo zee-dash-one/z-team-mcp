@@ -786,3 +786,7 @@ Use `--workspace-root` + `projectRoot` so generated docs land in the app folder,
 - CI: [`.github/workflows/zteam-smokes.yml`](.github/workflows/zteam-smokes.yml) runs `smoke:all`
 
 Optional live check (needs 9router): run `npm run pipeline:docs -- --project-root samples/smoke-app "tiny idea"` and confirm heartbeats if a stage exceeds 30s.
+
+## Documentação do projeto
+
+Os documentos do projeto ficam em `.docs/` e são lidos por níveis com o `zk`. Comece pelo [mapa](.docs/INDEX.md) ou rode `python3 zk find --q "termo"`. Depois de editar, rode `python3 zk build && python3 zk validate`.
