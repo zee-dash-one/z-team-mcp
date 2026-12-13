@@ -17,3 +17,28 @@ Mantenha tudo atualizado e nivelado com a `main` da origin. Vale para qualquer a
 - **Ao terminar:** o trabalho concluído é commitado e vai para a `main` na origin (push), sem esperar pedido. Não deixe commit só local nem branch pronta sem mesclar.
 - **Árvore com alterações de outra pessoa:** não as inclua no seu commit nem as descarte. Trabalhe numa `git worktree` e integre pela `main`.
 - **Exceções:** branch de trabalho em andamento e projeto que o Hil mandou não mesclar. Nesses casos, diga no relatório o que ficou fora da `main`.
+
+## graphify
+
+Do not change PATH or run Graphify through PowerShell. Follow the execution policy below; any required local Windows execution must be presented separately to Hil first. When local execution is authorized, use the project-local executable without a global installation or PATH change.
+
+This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+
+When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
+
+Rules:
+- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
+- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
+- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
+- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
+- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
+- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+
+## Windows and server execution (Hil's decision, 2026-10-28)
+
+- This decision supersedes earlier PowerShell recommendations, including examples in related documents.
+- Do not execute commands, scripts, diagnostics, or changes through PowerShell. Its only permitted use in this workflow is opening an interactive SSH session, without an appended remote command.
+- After connecting, execute server commands inside that session's Linux shell, in short, readable, verifiable steps, subject to project approvals.
+- Do not initiate server operations from Windows through `ssh host "command"`, command chains, pipelines, wrapper scripts, or encoded payloads (for example, Base64 followed by `exec`). Another local interpreter does not bypass this rule.
+- Read and edit local files through direct file tools, without PowerShell. Present any specific need for local Windows execution separately to Hil before executing.
+- Tool or environment failures do not authorize replacing this workflow with Windows-initiated remote execution. Report the limitation and preserve existing protections.

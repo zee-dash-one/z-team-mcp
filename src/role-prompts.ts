@@ -138,7 +138,7 @@ export function validateSaRequirementsSelfCheck(
 }
 
 function joinPrompt(parts: string[]): string {
-  return parts.filter(Boolean).join(" ");
+  return [...parts, "Keep prose to at most eight lines outside required FILE sections and self-checks. Report paths, test command/result, the remaining failure and next action. Never repeat unchanged files or logs. Work efficiently: focus on this stage and current acceptance criteria; reuse approved decisions. Return only required artifacts and concise evidence; preserve every required marker and self-check. Avoid unrelated rewrites and repeated explanations. Resolve reversible implementation choices autonomously. Escalate concrete missing requirements or failed evidence, with the smallest actionable repair."].filter(Boolean).join(" ");
 }
 
 export function systemArchitectBootstrapPrompt(maxResumeWords: number): string {

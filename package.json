@@ -1,7 +1,7 @@
 {
   "name": "dev-team-orchestrator-mcp",
   "version": "1.0.0",
-  "description": "MCP server: spec-driven LangGraph pipeline (SA → TA → specs → SE → QA → SA summary / tech-debt plan) via 9router",
+  "description": "MCP server: spec-driven LangGraph pipeline (SA â†’ TA â†’ specs â†’ SE â†’ QA â†’ SA summary / tech-debt plan) via 9router",
   "main": "src/orchestrator.ts",
   "scripts": {
     "start": "tsx src/orchestrator.ts",
@@ -26,7 +26,10 @@
     "smoke:verify": "tsx scripts/smoke-verify-delivery.mjs",
     "smoke:skill-resolve": "tsx scripts/smoke-skill-resolve.mjs",
     "zteam:bootstrap": "tsx scripts/copy-zteam-skill.mjs",
-    "smoke:all": "npm run smoke && npm run smoke:workflows && npm run smoke:reqs && npm run smoke:files && npm run smoke:improvements && npm run smoke:architecture && npm run smoke:implementation && npm run smoke:zteam-config && npm run smoke:role-prompts && npm run smoke:verify && npm run smoke:skill-resolve"
+    "smoke:all": "npm run smoke && npm run smoke:workflows && npm run smoke:reqs && npm run smoke:files && npm run smoke:improvements && npm run smoke:architecture && npm run smoke:implementation && npm run smoke:zteam-config && npm run smoke:role-prompts && npm run smoke:verify && npm run smoke:skill-resolve && npm run smoke:live && npm run smoke:mcp-observability && npm run smoke:economy",
+    "smoke:live": "tsx scripts/smoke-live-dashboard.mjs",
+    "smoke:mcp-observability": "tsx scripts/smoke-mcp-observability.mjs",
+    "smoke:economy": "tsx scripts/smoke-execution-economy.mjs"
   },
   "keywords": [
     "mcp",

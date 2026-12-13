@@ -29,7 +29,7 @@ export type ArchitectureProgress = {
   };
   fidelity: { ok: boolean; warnings: string[] };
   technology: { summary: string; headingsPresent: string[] };
-  specs: { count: number; slugs: string[] };
+  specs: { count: number; slugs: string[]; current?: string };
   events: Array<{ at: string; stage: string; message: string }>;
   updatedAt: string;
 };

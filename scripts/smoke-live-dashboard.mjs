@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import vm from 'node:vm';
+import { beginLiveRun, emitLiveEvent, readLiveDashboardState, buildLiveDashboardHtml } from '../src/live-dashboard.ts';
+
+const root = await mkdtemp(join(tmpdir(), 'zteam-live-test-'));
+try {
+  const links = await beginLiveRun(root, 'full', 'core', 'test-run');
+  assert.match(links.dashboard, /^file:/);
+  assert.match(links.studio, /studio/);
+  await mkdir(join(root, 'src'), { recursive: true });
+  await writeFile(join(root, 'src', 'sample.ts'), 'export const greeting = "olá";');
+  await writeFile(join(root, '.docs', 'todo.md'), '- [ ] first: First\n- [x] second: Second\n');
+  await Promise.all(Array.from({length:20}, (_,i) => emitLiveEvent({appRoot:root, stage:'se-implement:'+i, role:'softwareEngineer', status:'start', message:'Start '+i, charsIn:10})));
+  let state = await readLiveDashboardState(root);
+  assert.equal(state.seq, 21, 'concurrent events must not be lost');
+  assert.equal(new Set(state.events.map(e=>e.seq)).size, 21);
+  assert.equal(state.kpis.charsIn, 200);
+  assert.equal(state.kpis.charsOut, 0, 'disk size must not count as model output');
+  assert.equal(state.kpis.specsDone, 1);
+  assert.equal(state.kpis.specsTotal, 2);
+  assert(state.files.includes('src/sample.ts'));
+  assert.equal(Object.keys(state.activeStages).length, 20);
+  assert(!state.events.some(e=>e.message.startsWith('Completed')), 'never invent completion');
+  await emitLiveEvent({appRoot:root,stage:'se-implement:0',role:'softwareEngineer',status:'done',message:'Done',charsOut:40});
+  state = await readLiveDashboardState(root);
+  assert.equal(state.nodes.softwareEngineer.status, 'active', 'other tasks of same role still active');
+  assert.equal(state.kpis.charsOut,40);
+  await emitLiveEvent({appRoot:root,stage:'qa-tdd-verify',status:'done',message:'Tests passed'});
+  assert.equal((await readLiveDashboardState(root)).pipelineStatus,'running','QA does not end the whole run');
+  await writeFile(join(root,'.docs','todo.md'),'- [ ] first: Reopened\n- [ ] second: Reopened\n');
+  await emitLiveEvent({appRoot:root,stage:'se-fix:first',status:'warn',message:'Retry failed acceptance'});
+  state = await readLiveDashboardState(root);
+  assert.equal(state.kpis.specsDone,0,'reopened tasks decrement progress');
+  assert.equal(state.kpis.retriesAndFixes,1);
+  await emitLiveEvent({appRoot:root,stage:'pipeline',status:'done',message:'Completed'});
+  await emitLiveEvent({appRoot:root,stage:'orchestratorFinalize',status:'done',message:'Finalizer returned'});
+  assert.equal((await readLiveDashboardState(root)).pipelineStatus,'completed');
+  await beginLiveRun(root,'fix','core','new-run');
+  state = await readLiveDashboardState(root);
+  assert.equal(state.runId,'new-run');
+  assert.equal(state.kpis.charsIn,0,'usage resets per run');
+  await emitLiveEvent({appRoot:root,stage:'pipeline',status:'error',message:'Failed'});
+  assert.equal((await readLiveDashboardState(root)).pipelineStatus,'error');
+  const html=buildLiveDashboardHtml();
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  new vm.Script(script); // Catch template escaping / browser JS syntax regressions.
+  assert(!html.includes('Simulate Pulse'));
+  assert(html.includes('escapeHtml(ev.stage'));
+  assert(html.includes('Feed unavailable'));
+  const js=await readFile(join(root,'.docs','zteam-live.js'),'utf8');
+  const context={window:{}};vm.runInNewContext(js,context);
+  assert.equal(context.window.__ZTEAM_LIVE__.pipelineStatus,'error');
+  console.log('PASS live dashboard: ordering, task states, counters, run reset, terminal states, browser JS and feed');
+} finally {
+  assert(resolve(root).startsWith(resolve(tmpdir())) && root.includes('zteam-live-test-'));
+  await rm(root,{recursive:true,force:true});
+}

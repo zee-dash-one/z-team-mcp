@@ -527,7 +527,7 @@ try {
       "# Maze Gen\n## Files to touch\n- src/maze.ts\n",
       "utf8"
     );
-    // Starting next stage without closing qaTddRed must auto-close qaTddRed and scan disk specs
+    // Starting another stage preserves unfinished QA and refreshes disk metrics
     const afterNext = await emitLiveEvent({
       appRoot: app,
       stage: "se-implement:maze-gen",
@@ -536,14 +536,14 @@ try {
       message: "Implementing maze-gen",
     });
     assert(
-      afterNext?.nodes.qaTddRed.status === "done",
-      "orphan qaTddRed start auto-closed to done"
+      afterNext?.nodes.qaTddRed.status === "active",
+      "unclosed qaTddRed remains active until explicit completion"
     );
     assert(
-      afterNext?.events.some(
+      !afterNext?.events.some(
         (e) => e.stage === "qaTddRed" && e.status === "done"
       ),
-      "synthetic done event emitted for orphan start"
+      "no invented success event for unfinished stage"
     );
     assert(
       afterNext?.kpis.specsTotal === 2 && afterNext?.kpis.specsDone === 1,
